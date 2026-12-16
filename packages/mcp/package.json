@@ -1,0 +1,55 @@
+{
+  "name": "@kadirify/tr-kit-mcp",
+  "version": "0.1.0",
+  "description": "Türkiye hesap ve doğrulama araçlarını (TCKN, VKN, IBAN, tutar yazıyla, iş günü, vade, Türkçe metin) yapay zeka ajanlarına açan MCP sunucusu. İnternetsiz çalışır.",
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "claude",
+    "türkiye",
+    "turkey",
+    "tckn",
+    "iban",
+    "iş günü"
+  ],
+  "license": "MIT",
+  "author": "Kadir",
+  "mcpName": "io.github.Kadirify/tr-kit-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kadirify/tr-kit.git",
+    "directory": "packages/mcp"
+  },
+  "type": "module",
+  "bin": {
+    "tr-kit-mcp": "dist/bin.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p .",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/bin.js"
+  },
+  "dependencies": {
+    "@kadirify/tr-kit": "^0.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "@kadirify/tr-kit",
+  "version": "0.1.0",
+  "description": "Türkiye'de iş yaparken gereken hesaplar ve doğrulamalar: TCKN, VKN, IBAN, kart, tutar yazıyla, iş günü, vade, Türkçe metin. Bağımlılıksız algoritmalar.",
+  "keywords": [
+    "tckn",
+    "vkn",
+    "iban",
+    "türkiye",
+    "turkey",
+    "iş günü",
+    "tutar yazıyla",
+    "türkçe",
+    "slug"
+  ],
+  "license": "MIT",
+  "author": "Kadir",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kadirify/tr-kit.git",
+    "directory": "packages/tr-kit"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "iban-tr": "1.0.2",
+    "tatiller": "1.0.1",
+    "tutar-yaziyla": "1.0.2"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

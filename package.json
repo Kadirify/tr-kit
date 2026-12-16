@@ -1,0 +1,23 @@
+{
+  "name": "tr-kit-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/tr-kit",
+    "packages/mcp"
+  ],
+  "scripts": {
+    "build": "npm run build -w @kadirify/tr-kit && npm run build -w @kadirify/tr-kit-mcp",
+    "test": "npm test -w @kadirify/tr-kit && npm test -w @kadirify/tr-kit-mcp",
+    "typecheck": "npm run typecheck -w @kadirify/tr-kit && npm run typecheck -w @kadirify/tr-kit-mcp"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
