@@ -1,22 +1,21 @@
 # tr-kit
 
-Türkiye'de iş yaparken gereken hesaplar ve doğrulamalar: TCKN, VKN, IBAN, kart, tutarın yazıyla yazılması, iş günü, vade, yasal süre ve Türkçe metin. İnternetsiz ve deterministik.
+Türkiye'de iş yaparken gereken hesaplar ve doğrulamalar: TCKN, VKN, IBAN, KDV ve tevkifat, gelir vergisi, brütten nete maaş, kıdem ve ihbar tazminatı, yasal faiz, gecikme zammı, iş günü, vade, il/ilçe, vergi daireleri, TCMB kuru ve Türkçe metin.
 
 | Paket | Ne |
 |---|---|
 | [`@kadirify/tr-kit`](packages/tr-kit) | Fonksiyon kütüphanesi (npm, Node ve tarayıcı) |
-| [`@kadirify/tr-kit-mcp`](packages/mcp) | Aynı fonksiyonları Claude, Cursor ve diğer yapay zeka ajanlarına açan MCP sunucusu (31 araç) |
+| [`@kadirify/tr-kit-mcp`](packages/mcp) | Aynı fonksiyonları Claude, Cursor ve diğer yapay zeka ajanlarına açan MCP sunucusu (58 araç) |
 
 ```bash
 claude mcp add tr-kit -- npx -y @kadirify/tr-kit-mcp
 ```
 
-## Yol haritası
+## Modüller
 
-- **v0.1**: Kimlik, Banka, Para, Takvim, Metin
-- **v0.2**: Vergi (KDV, tevkifat, stopaj, damga), vergi daireleri, il/ilçe/plaka/telefon
-- **v0.3**: Maaş ve SGK (brüt-net, işveren maliyeti), kıdem/ihbar, yasal faiz
-- **v0.4**: TCMB kuru, ticaret (MERSİS, ETTN), araç (plaka, MTV), `arac_bul`
+Kimlik · Banka · Para · Takvim · Metin · Adres · Vergi · Maaş/SGK · Faiz · Ticaret · TCMB kuru
+
+Ayrıntılar ve veri kaynakları: [`packages/mcp`](packages/mcp#veriler-ve-güncellik).
 
 ## Geliştirme
 

@@ -16,7 +16,7 @@ import { aracKaydet } from '../arac.js';
 const iban = z.string().min(1).max(60).describe('IBAN; boşluklu ya da boşluksuz. Turkish IBAN.');
 
 export function bankaAraclari(s: McpServer): void {
-  aracKaydet(s, {
+  aracKaydet(s, 'banka', {
     ad: 'iban_dogrula',
     baslik: 'IBAN doğrula',
     aciklama:
@@ -38,7 +38,7 @@ export function bankaAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'banka', {
     ad: 'iban_bicimle',
     baslik: 'IBAN biçimle / maskele',
     aciklama:
@@ -54,7 +54,7 @@ export function bankaAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'banka', {
     ad: 'banka_ara',
     baslik: 'Banka ara',
     aciklama:
@@ -70,7 +70,7 @@ export function bankaAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'banka', {
     ad: 'banka_listesi',
     baslik: 'Banka listesi',
     aciklama:
@@ -87,7 +87,7 @@ export function bankaAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'banka', {
     ad: 'kart_dogrula',
     baslik: 'Kart numarası kontrolü',
     aciklama:
@@ -103,6 +103,7 @@ export function bankaAraclari(s: McpServer): void {
 
   aracKaydet(
     s,
+    'banka',
     {
       ad: 'test_iban_uret',
       baslik: 'Test IBAN üret',

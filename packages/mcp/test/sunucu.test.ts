@@ -1,12 +1,19 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { FetchFn } from '@kadirify/tr-kit';
 import { MODULLER, modulleriOku, sunucuOlustur, type Modul } from '../src/index.js';
 
 let kapat: (() => Promise<void>) | undefined;
 
+const XML = `<Tarih_Date Tarih="18.12.2026" Date="12/18/2026" Bulten_No="2026/239"><Currency Kod="USD"><Unit>1</Unit><Isim>ABD DOLARI</Isim><ForexBuying>51.2318</ForexBuying><ForexSelling>51.3241</ForexSelling><BanknoteBuying>51.1959</BanknoteBuying><BanknoteSelling>51.4011</BanknoteSelling></Currency></Tarih_Date>`;
+const sahteFetch: FetchFn = async (url) => {
+  const var_ = url.endsWith('/18122026.xml');
+  return { ok: var_, status: var_ ? 200 : 404, text: async () => (var_ ? XML : '') };
+};
+
 async function baglan(moduller?: Modul[]): Promise<Client> {
-  const sunucu = sunucuOlustur(moduller ? { moduller } : {});
+  const sunucu = sunucuOlustur({ ...(moduller ? { moduller } : {}), fetch: sahteFetch });
   const [a, b] = InMemoryTransport.createLinkedPair();
   const istemci = new Client({ name: 'test', version: '0' });
   await Promise.all([sunucu.connect(a), istemci.connect(b)]);
@@ -28,14 +35,15 @@ async function cagir(istemci: Client, name: string, args: Record<string, unknown
 }
 
 describe('sunucu', () => {
-  it('31 araç, hepsi salt okunur ve açıklamalı', async () => {
+  it('58 araç, hepsi salt okunur ve açıklamalı; yalnız kur araçları internete çıkar', async () => {
     const c = await baglan();
     const { tools } = await c.listTools();
-    expect(tools).toHaveLength(31);
+    expect(tools).toHaveLength(58);
+    expect(new Set(tools.map((t) => t.name)).size).toBe(58);
     for (const t of tools) {
       expect(t.description?.length).toBeGreaterThan(30);
       expect(t.annotations?.readOnlyHint).toBe(true);
-      expect(t.annotations?.openWorldHint).toBe(false);
+      expect(t.annotations?.openWorldHint).toBe(['tcmb_kur', 'doviz_cevir'].includes(t.name));
       expect(t.name).toMatch(/^[a-z_]+$/);
     }
   });
@@ -43,7 +51,7 @@ describe('sunucu', () => {
   it('modül seçimi araç listesini daraltır', async () => {
     const c = await baglan(['kimlik']);
     const { tools } = await c.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['kimlik_no_tanimla', 'tckn_dogrula', 'test_kimlik_no_uret', 'vkn_dogrula']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['arac_bul', 'kimlik_no_tanimla', 'tckn_dogrula', 'test_kimlik_no_uret', 'vkn_dogrula']);
   });
 
   it('modulleriOku', () => {
@@ -148,5 +156,58 @@ describe('kaynaklar ve prompt', () => {
     const c = await baglan();
     const p = await c.getPrompt({ name: 'fatura_kontrol', arguments: { belge: 'VKN: 8790017566' } });
     expect((p.messages[0]?.content as { text: string }).text).toContain('8790017566');
+  });
+});
+
+describe('v0.2+ araçları', () => {
+  it('arac_bul konuya göre doğru aracı önerir', async () => {
+    const c = await baglan();
+    const bul = async (q: string) => ((await cagir(c, 'arac_bul', { sorgu: q })).structuredContent?.sonuc as { ad: string }[]).map((x) => x.ad);
+    expect((await bul('brüt maaş net'))[0]).toBe('brutten_nete');
+    expect(await bul('vergi dairesi')).toContain('vergi_dairesi_ara');
+    expect((await bul('kıdem tazminatı'))[0]).toBe('kidem_tazminati');
+    expect(await bul('iban')).toContain('iban_dogrula');
+    const hepsi = await cagir(c, 'arac_bul', {});
+    expect(Object.keys(hepsi.structuredContent?.moduller as object)).toEqual([...MODULLER]);
+  });
+
+  it('brutten_nete ve asgari_ucret', async () => {
+    const c = await baglan();
+    const a = await cagir(c, 'asgari_ucret', { yil: 2026 });
+    expect(a.structuredContent).toMatchObject({ brut: 33030, net: 28075.5 });
+    const b = await cagir(c, 'brutten_nete', { brut: 33030, yil: 2026, ay: 3 });
+    expect((b.structuredContent?.aylar as { net: number }[])[0]!.net).toBe(28075.5);
+  });
+
+  it('veri olmayan yıl açık hata verir', async () => {
+    const c = await baglan();
+    const r = await cagir(c, 'gelir_vergisi', { matrah: 100000, yil: 2030 });
+    expect(r.isError).toBe(true);
+    expect(r.content[0]?.text).toContain('2030');
+  });
+
+  it('kdv_tevkifat, vergi_dairesi_ara, il_bilgisi, telefon_coz', async () => {
+    const c = await baglan();
+    expect((await cagir(c, 'kdv_tevkifat', { matrah: 100000, tevkifat: '606', yil: 2026 })).structuredContent).toMatchObject({ tevkifEdilenKdv: 18000 });
+    expect(((await cagir(c, 'vergi_dairesi_ara', { sorgu: 'kadıköy' })).structuredContent?.daireler as { kod: string }[])[0]!.kod).toBe('034272');
+    expect((await cagir(c, 'il_bilgisi', { sorgu: '0312' })).structuredContent).toMatchObject({ ad: 'Ankara', bolgeAdi: 'İç Anadolu' });
+    expect((await cagir(c, 'telefon_coz', { numara: '0216 555 12 12' })).structuredContent).toMatchObject({ il: 'İstanbul' });
+  });
+
+  it('kidem_tazminati, faiz_hesapla, gecikme_zammi, plaka_dogrula', async () => {
+    const c = await baglan();
+    expect((await cagir(c, 'kidem_tazminati', { giris: '2018-03-15', cikis: '2026-03-15', brut_ucret: 50000 })).structuredContent).toMatchObject({ brutTazminat: 400000 });
+    expect((await cagir(c, 'faiz_hesapla', { anapara: 100000, baslangic: '2026-01-01', bitis: '2026-12-31' })).structuredContent).toMatchObject({ faiz: 26868.49 });
+    expect((await cagir(c, 'gecikme_zammi', { anapara: 10000, vade: '2026-10-31', odeme: '2026-12-15' })).structuredContent).toMatchObject({ gecikmeZammi: 523.34 });
+    expect((await cagir(c, 'plaka_dogrula', { plaka: '34abc123' })).structuredContent).toMatchObject({ bicimli: '34 ABC 123' });
+  });
+
+  it('tcmb_kur ve doviz_cevir (sahte TCMB)', async () => {
+    const c = await baglan();
+    const k = await cagir(c, 'tcmb_kur', { tarih: '2026-12-20' });
+    expect(k.structuredContent).toMatchObject({ yayimTarihi: '2026-12-18' });
+    expect(k.content[0]?.text).toContain('USD alış 51.2318');
+    const d = await cagir(c, 'doviz_cevir', { tutar: 1000, kaynak: 'USD', tarih: '2026-12-18' });
+    expect(d.structuredContent).toMatchObject({ sonuc: 51231.8, hedefPara: 'TRY' });
   });
 });

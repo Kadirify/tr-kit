@@ -6,7 +6,7 @@ import { aracKaydet } from '../arac.js';
 const metin = z.string().max(20_000);
 
 export function metinAraclari(s: McpServer): void {
-  aracKaydet(s, {
+  aracKaydet(s, 'metin', {
     ad: 'harf_cevir',
     baslik: 'Türkçe büyük/küçük harf',
     aciklama:
@@ -19,7 +19,7 @@ export function metinAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'metin', {
     ad: 'slug_uret',
     baslik: 'Slug üret',
     aciklama: 'Metinden URL/dosya adı için kısa ad üretir: "Çağrı Şahin\'in Yazıları!" → "cagri-sahinin-yazilari". / URL slug from Turkish text.',
@@ -34,7 +34,7 @@ export function metinAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'metin', {
     ad: 'ascii_cevir',
     baslik: 'Türkçe karakterleri ASCII\'ye çevir',
     aciklama: 'ç, ğ, ı, İ, ö, ş, ü ve şapkalı harfleri ASCII karşılığına çevirir, büyük/küçük harfi korur. / Transliterates Turkish letters to ASCII.',
@@ -45,7 +45,7 @@ export function metinAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'metin', {
     ad: 'turkce_sirala',
     baslik: 'Türk alfabesine göre sırala',
     aciklama: 'Listeyi Türk alfabesine göre sıralar (c, ç, ... ı, i, ... o, ö, ... s, ş, ... u, ü); sayılar doğal sırada. / Sorts a list in Turkish alphabetical order.',

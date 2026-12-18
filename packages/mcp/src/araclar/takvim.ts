@@ -40,7 +40,7 @@ function isGunuSecenekleri(a: { cumartesi_calisilir: boolean; arife: 'isGunu' | 
 }
 
 export function takvimAraclari(s: McpServer): void {
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'tatiller',
     baslik: 'Resmi tatiller',
     aciklama:
@@ -56,7 +56,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'bayramlar',
     baslik: 'Ramazan ve Kurban bayramları',
     aciklama: 'Yılın Ramazan ve Kurban bayramlarını arife, başlangıç, bitiş ve günleriyle verir. / Religious holidays of a year.',
@@ -64,7 +64,7 @@ export function takvimAraclari(s: McpServer): void {
     calistir: ({ yil }) => ({ veri: { yil, bayramlar: bayramlar(yil) } }),
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'gun_bilgisi',
     baslik: 'Gün bilgisi',
     aciklama:
@@ -78,7 +78,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'siradaki_tatil',
     baslik: 'Sonraki / önceki tatil',
     aciklama: 'Verilen tarihten sonraki (ya da önceki) ilk resmi tatili ve kaç gün kaldığını verir. / Next or previous holiday.',
@@ -98,7 +98,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'is_gunu_hesapla',
     baslik: 'İş günü hesapla',
     aciklama:
@@ -145,7 +145,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'ay_ozeti',
     baslik: 'Ay çalışma özeti',
     aciklama:
@@ -154,7 +154,7 @@ export function takvimAraclari(s: McpServer): void {
     calistir: (a) => ({ veri: { ...ayOzeti(a.yil, a.ay, isGunuSecenekleri(a)) } }),
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'kopru_gunleri',
     baslik: 'Köprü günleri',
     aciklama:
@@ -170,7 +170,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'vade_hesapla',
     baslik: 'Ödeme vadesi hesapla',
     aciklama:
@@ -195,7 +195,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'yasal_sure_hesapla',
     baslik: 'Yasal süre hesapla',
     aciklama:
@@ -209,7 +209,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'yas_hesapla',
     baslik: 'Yaş / süre hesapla',
     aciklama:
@@ -222,7 +222,7 @@ export function takvimAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'takvim', {
     ad: 'tarih_hesapla',
     baslik: 'Tarih ekle / fark',
     aciklama:

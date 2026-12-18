@@ -1,6 +1,6 @@
 # @kadirify/tr-kit
 
-Türkiye'de iş yaparken gereken hesaplar ve doğrulamalar, tek pakette. TypeScript, ESM + CJS, Node ≥20 ve tarayıcıda çalışır.
+Türkiye'de iş yaparken gereken hesaplar ve doğrulamalar, tek pakette: kimlik ve IBAN doğrulama, KDV ve gelir vergisi, brütten nete maaş, kıdem tazminatı, faiz, iş günü, il/ilçe, vergi daireleri, TCMB kuru, Türkçe metin. TypeScript, ESM + CJS, Node ≥20 ve tarayıcıda çalışır.
 
 ```bash
 npm install @kadirify/tr-kit
@@ -26,6 +26,14 @@ slugUret("Çağrı Şahin'in Yazıları!"); // 'cagri-sahinin-yazilari'
 | **Para** | [`tutar-yaziyla`](https://www.npmjs.com/package/tutar-yaziyla)'nın tamamı, ek olarak `sayiBicimle`, `kisaGoster`, `tutarKontrol` |
 | **Takvim** | [`tatiller`](https://www.npmjs.com/package/tatiller)'in tamamı, ek olarak `vadeHesapla`, `yasalSureHesapla`, `yasHesapla`, `gunEkle`, `ayEkle`, `sureEkle`, `gunFarki` |
 | **Metin** | `buyukHarf`, `kucukHarf`, `baslikHarf`, `cumleHarf`, `harfCevir`, `asciiCevir`, `slugUret`, `turkceSirala`, `turkceKarsilastir` |
+| **Adres** | `iller`, `ilBul`, `ilceler`, `ilceAra`, `telefonCoz` (81 il, 973 ilçe, plaka, alan kodu, bölge) |
+| **Vergi** | `kdvHesapla`, `kdvTevkifat`, `TEVKIFAT_KODLARI`, `gelirVergisi`, `kumulatifGelirVergisi`, `stopajHesapla`, `serbestMeslekMakbuzu`, `damgaVergisi`, `vergiDaireleri`, `vergiDairesiAra` |
+| **Maaş** | `bruttenNete`, `nettenBrute`, `asgariUcret`, `kidemTazminati`, `ihbarSuresi`, `ihbarTazminati`, `yillikIzin` |
+| **Faiz** | `faizHesapla` (yasal / ticari, dönemlere bölünmüş), `gecikmeZammi` |
+| **Ticaret** | `mersisDogrula`, `ettnDogrula`, `ettnUret`, `faturaNoDogrula`, `plakaDogrula` |
+| **Kur** | `tcmbKur`, `dovizCevir`, `tcmbXmlCoz` (internet gerekir, `fetch` verilebilir) |
+
+Yıla göre değişen oranlar (`GELIR_VERGISI`, `BORDRO`, `KIDEM_TAVANI`, `YASAL_FAIZ`, `GECIKME_ZAMMI`...) kaynaklarıyla dışa açıktır. Verisi olmayan yıl için fonksiyonlar `RangeError` fırlatır. Vergi, maaş ve faiz sonuçları bilgi amaçlıdır.
 
 Kimlik, vergi numarası, IBAN ve kart için yalnızca algoritma kontrolü yapılır. `*TestUret` fonksiyonları yalnızca yazılım testi içindir.
 

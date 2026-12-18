@@ -13,7 +13,7 @@ import { aracKaydet } from '../arac.js';
 const numara = z.string().min(1).max(40).describe('Numara; boşluk ve tire olabilir. Number, separators allowed.');
 
 export function kimlikAraclari(s: McpServer): void {
-  aracKaydet(s, {
+  aracKaydet(s, 'kimlik', {
     ad: 'tckn_dogrula',
     baslik: 'TC kimlik no doğrula',
     aciklama:
@@ -26,7 +26,7 @@ export function kimlikAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'kimlik', {
     ad: 'vkn_dogrula',
     baslik: 'Vergi kimlik no doğrula',
     aciklama:
@@ -39,7 +39,7 @@ export function kimlikAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'kimlik', {
     ad: 'kimlik_no_tanimla',
     baslik: 'Kimlik/vergi numarası türünü bul',
     aciklama:
@@ -54,6 +54,7 @@ export function kimlikAraclari(s: McpServer): void {
 
   aracKaydet(
     s,
+    'kimlik',
     {
       ad: 'test_kimlik_no_uret',
       baslik: 'Test kimlik/vergi numarası üret',

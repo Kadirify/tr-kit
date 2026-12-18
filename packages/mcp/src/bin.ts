@@ -11,7 +11,7 @@ async function main(): Promise<void> {
   if (arg.includes('--help') || arg.includes('-h')) {
     process.stdout.write(
       `${AD} ${SURUM}\n\nTürkiye hesap ve doğrulama araçları için MCP sunucusu (stdio).\n\n` +
-        'Ortam değişkenleri:\n  TR_MODULLER   Açılacak modüller, virgülle: kimlik,banka,para,takvim,metin (varsayılan: hepsi)\n',
+        'Ortam değişkenleri:\n  TR_MODULLER   Açılacak modüller, virgülle: kimlik,banka,para,takvim,metin,adres,vergi,maas,faiz,ticaret,kur (varsayılan: hepsi)\n',
     );
     return;
   }

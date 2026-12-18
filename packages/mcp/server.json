@@ -1,7 +1,7 @@
 {
   "name": "io.github.Kadirify/tr-kit-mcp",
   "title": "tr-kit: Türkiye hesap ve doğrulama araçları",
-  "description": "TCKN, VKN, IBAN, kart, tutar yazıyla, iş günü, vade, yasal süre ve Türkçe metin araçları. İnternetsiz.",
+  "description": "TCKN, VKN, IBAN, vergi, maaş/SGK, kıdem, faiz, iş günü, vade, il/ilçe, vergi dairesi, TCMB kuru ve Türkçe metin araçları.",
   "repository": {
     "url": "https://github.com/Kadirify/tr-kit",
     "source": "github",
@@ -19,7 +19,7 @@
       "environmentVariables": [
         {
           "name": "TR_MODULLER",
-          "description": "Açılacak modüller (virgülle): kimlik,banka,para,takvim,metin. Boşsa hepsi.",
+          "description": "Açılacak modüller (virgülle): kimlik,banka,para,takvim,metin,adres,vergi,maas,faiz,ticaret,kur. Boşsa hepsi.",
           "isRequired": false
         }
       ]

@@ -1,12 +1,18 @@
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { BANKALAR, DESTEKLENEN_YILLAR, LISTE_TARIHI, ics, tatiller } from '@kadirify/tr-kit';
+import { BANKALAR, DESTEKLENEN_YILLAR, LISTE_TARIHI, VERI_TARIHI, aramaMetni, ics, tatiller, type FetchFn } from '@kadirify/tr-kit';
 import { z } from 'zod';
-import { MODULLER, type Modul } from './arac.js';
+import { MODULLER, aracKaydetMeta, katalog, type Modul } from './arac.js';
+import { adresAraclari } from './araclar/adres.js';
 import { bankaAraclari } from './araclar/banka.js';
+import { faizAraclari } from './araclar/faiz.js';
 import { kimlikAraclari } from './araclar/kimlik.js';
+import { kurAraclari } from './araclar/kur.js';
+import { maasAraclari } from './araclar/maas.js';
 import { metinAraclari } from './araclar/metin.js';
 import { paraAraclari } from './araclar/para.js';
 import { takvimAraclari } from './araclar/takvim.js';
+import { ticaretAraclari } from './araclar/ticaret.js';
+import { vergiAraclari } from './araclar/vergi.js';
 
 export { MODULLER };
 export type { Modul };
@@ -14,12 +20,18 @@ export type { Modul };
 export const AD = 'tr-kit-mcp';
 export const SURUM = '0.1.0';
 
-const KAYITLAR: Record<Modul, (s: McpServer) => void> = {
+const KAYITLAR: Record<Modul, (s: McpServer, f?: FetchFn) => void> = {
   kimlik: kimlikAraclari,
   banka: bankaAraclari,
   para: paraAraclari,
   takvim: takvimAraclari,
   metin: metinAraclari,
+  adres: adresAraclari,
+  vergi: vergiAraclari,
+  maas: maasAraclari,
+  faiz: faizAraclari,
+  ticaret: ticaretAraclari,
+  kur: kurAraclari,
 };
 
 /**
@@ -39,21 +51,26 @@ export function modulleriOku(metin: string | undefined): Modul[] {
   return [...new Set(parcalar)] as Modul[];
 }
 
-const TALIMAT = `Türkiye'ye özel hesap ve doğrulama araçları. Hepsi internetsiz ve deterministik çalışır.
-- Kimlik/vergi numarası, IBAN, kart: yalnızca algoritma kontrolü yapılır; kişinin, şirketin ya da hesabın gerçekten var olduğu sorgulanmaz.
+const TALIMAT = `Türkiye'ye özel hesap ve doğrulama araçları. TCMB kuru dışındaki her şey internetsiz ve deterministiktir.
+- Hangi aracı kullanacağınızdan emin değilseniz arac_bul ile arayın.
+- Kimlik/vergi numarası, IBAN, kart, MERSİS, plaka: yalnızca algoritma/biçim kontrolü; kişinin, şirketin ya da hesabın varlığı sorgulanmaz.
 - Tarihler YYYY-AA-GG biçiminde ve İstanbul saatine göredir.
-- Tutar, tarih ya da iş günü hesabını kafadan yapmak yerine bu araçları kullanın; sonuçlar testle doğrulanmıştır.
-- Yasal süre sonuçları bilgi amaçlıdır.`;
+- Vergi, maaş, faiz oranları yıla göre değişir; her sonuç dayandığı yılı/kaynağı taşır. Veri olmayan yıl için araç hata verir, tahmin yürütmeyin.
+- Tutar, vergi, maaş, tarih ya da iş günü hesabını kafadan yapmak yerine bu araçları kullanın. Vergi, maaş, faiz ve yasal süre sonuçları bilgi amaçlıdır.
+- Oranların son kontrol tarihi: ${VERI_TARIHI}.`;
 
 export interface SunucuSecenekleri {
   /** Açılacak modüller. Varsayılan: hepsi. */
   moduller?: readonly Modul[];
+  /** TCMB isteği için fetch (testlerde sahte yanıt vermek için). */
+  fetch?: FetchFn;
 }
 
 export function sunucuOlustur(secenek: SunucuSecenekleri = {}): McpServer {
   const sunucu = new McpServer({ name: AD, version: SURUM }, { instructions: TALIMAT });
   const moduller = secenek.moduller ?? MODULLER;
-  for (const m of moduller) KAYITLAR[m](sunucu);
+  for (const m of moduller) KAYITLAR[m](sunucu, secenek.fetch);
+  aracBulKaydet(sunucu);
 
   if (moduller.includes('banka')) {
     sunucu.registerResource(
@@ -136,4 +153,43 @@ export function sunucuOlustur(secenek: SunucuSecenekleri = {}): McpServer {
   }
 
   return sunucu;
+}
+
+/** arac_bul: kayıtlı araçlar arasında anahtar kelimeyle arama. Her zaman açıktır. */
+function aracBulKaydet(sunucu: McpServer): void {
+  const liste = katalog(sunucu);
+  aracKaydetMeta(sunucu, {
+    ad: 'arac_bul',
+    baslik: 'Araç bul',
+    aciklama:
+      'Bu sunucudaki araçlar arasında konuya göre arama yapar ("maaş", "iban", "tatil", "kdv", "vergi dairesi") ve hangi aracın kullanılacağını söyler. ' +
+      'Sorgu verilmezse modüllere göre bütün araçları listeler. / Finds the right tool in this server.',
+    girdi: { sorgu: z.string().max(100).optional() },
+    calistir: ({ sorgu }) => {
+      if (!sorgu) {
+        const moduller: Record<string, string[]> = {};
+        for (const a of liste) (moduller[a.modul] ??= []).push(a.ad);
+        return { veri: { adet: liste.length, moduller } };
+      }
+      const kelimeler = aramaMetni(sorgu).split(' ').filter((k) => k.length > 1);
+      const puanli = liste
+        .map((a) => {
+          const ad = aramaMetni(a.ad.replace(/_/g, ' '));
+          const metin = aramaMetni(`${a.baslik} ${a.aciklama}`);
+          let puan = 0;
+          for (const k of kelimeler) {
+            if (ad.includes(k)) puan += 3;
+            else if (metin.includes(k)) puan += 1;
+          }
+          return { ad: a.ad, baslik: a.baslik, modul: a.modul, puan, aciklama: a.aciklama.split(' / ')[0] };
+        })
+        .filter((a) => a.puan > 0)
+        .sort((a, b) => b.puan - a.puan)
+        .slice(0, 8);
+      return {
+        veri: { sorgu, sonuc: puanli },
+        ozet: puanli.length ? `Önerilen: ${puanli.map((a) => a.ad).join(', ')}` : 'Eşleşen araç yok; sorgusuz çağırıp listeye bakın.',
+      };
+    },
+  });
 }

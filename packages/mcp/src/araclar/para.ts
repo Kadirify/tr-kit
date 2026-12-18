@@ -22,7 +22,7 @@ const harf = z
   .describe('Harf biçimi: baslik (Bin İki Yüz), kucuk, buyuk (BİN İKİ YÜZ), cumle (Bin iki yüz).');
 
 export function paraAraclari(s: McpServer): void {
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'tutar_yaziyla',
     baslik: 'Tutarı yazıyla yaz',
     aciklama:
@@ -45,7 +45,7 @@ export function paraAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'yazidan_tutar',
     baslik: 'Yazıyla tutarı rakama çevir',
     aciklama:
@@ -58,7 +58,7 @@ export function paraAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'tutar_kontrol',
     baslik: 'Rakam ve yazı tutarı eşleşiyor mu',
     aciklama:
@@ -77,7 +77,7 @@ export function paraAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'sayi_yaziyla',
     baslik: 'Sayıyı yazıyla yaz',
     aciklama:
@@ -94,7 +94,7 @@ export function paraAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'yazidan_sayi',
     baslik: 'Yazıyla sayıyı rakama çevir',
     aciklama: 'Yazıyla sayıyı rakama çevirir: "bin iki yüz elli" -> 1250. / Parses Turkish number words.',
@@ -105,7 +105,7 @@ export function paraAraclari(s: McpServer): void {
     },
   });
 
-  aracKaydet(s, {
+  aracKaydet(s, 'para', {
     ad: 'sayi_bicimle',
     baslik: 'Sayıyı Türkçe biçimle',
     aciklama:
