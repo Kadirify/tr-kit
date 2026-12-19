@@ -198,9 +198,20 @@ describe('faiz', () => {
   });
 
   it('gecikme zammı: 27 Kasım 2026 oran değişimi', () => {
+    const r = gecikmeZammi(10_000, '2026-10-30', '2026-12-15');
+    expect(r.donemler.map((d) => [d.aylikOran, d.gun])).toEqual([[3.7, 27], [3.2, 19]]);
+    expect(r.gecikmeZammi).toBe(535.67);
+  });
+
+  it('gecikme zammı: hafta sonuna denk gelen vade ilk iş gününe kayar (VUK m.18)', () => {
+    // 31.10.2026 Cumartesi -> son ödeme 02.11.2026 Pazartesi, gecikme 03.11'den başlar.
     const r = gecikmeZammi(10_000, '2026-10-31', '2026-12-15');
-    expect(r.donemler.map((d) => [d.aylikOran, d.gun])).toEqual([[3.7, 26], [3.2, 19]]);
-    expect(r.gecikmeZammi).toBe(523.34);
+    expect(r.sonOdemeGunu).toBe('2026-11-02');
+    expect(r.donemler.map((d) => [d.aylikOran, d.gun])).toEqual([[3.7, 24], [3.2, 19]]);
+    expect(r.gecikmeZammi).toBe(498.67);
+    expect(r.uyarilar[0]).toContain('Cumartesi');
+    expect(gecikmeZammi(10_000, '2026-10-31', '2026-12-15', { vadeKaydir: false }).gun).toBe(45);
+    expect(gecikmeZammi(10_000, '2026-10-31', '2026-11-02').gecikmeZammi).toBe(0);
     expect(gecikmeZammi(10_000, '2026-12-15', '2026-12-15').gecikmeZammi).toBe(0);
   });
 });

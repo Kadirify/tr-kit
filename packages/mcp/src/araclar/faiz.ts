@@ -29,15 +29,16 @@ export function faizAraclari(s: McpServer): void {
     baslik: 'Gecikme zammı (kamu alacağı)',
     aciklama:
       'Vergi ve SGK gibi kamu alacakları için 6183 s.K. m.51 gecikme zammını hesaplar (aylık %3,2, 27.11.2026\'dan; öncesi %3,7 ve %4,5). ' +
-      'Ay kesirleri günlük hesaplanır. Bilgi amaçlıdır. / Late payment surcharge on public receivables.',
+      'Ay kesirleri günlük hesaplanır. Vade hafta sonu/tatile denk gelirse ilk iş gününe kaydırılır (VUK m.18). Bilgi amaçlıdır. / Late payment surcharge on public receivables.',
     girdi: {
       anapara,
       vade: tarihSemasi.describe('Son ödeme (vade) tarihi.'),
       odeme: tarihSemasi.describe('Ödeme tarihi.'),
+      vade_kaydir: z.boolean().default(true).describe('Tatile denk gelen vade ilk iş gününe kaysın mı?'),
     },
-    calistir: ({ anapara, vade, odeme }) => {
-      const r = gecikmeZammi(anapara, vade, odeme);
-      return { veri: { ...r }, ozet: `${r.gun} gün gecikme: ${r.gecikmeZammi} TL gecikme zammı, toplam ${r.toplam} TL.` };
+    calistir: ({ anapara, vade, odeme, vade_kaydir }) => {
+      const r = gecikmeZammi(anapara, vade, odeme, { vadeKaydir: vade_kaydir });
+      return { veri: { ...r }, ozet: `${r.gun} gün gecikme: ${r.gecikmeZammi} TL gecikme zammı, toplam ${r.toplam} TL.${r.sonOdemeGunu !== r.vade ? ` Vade ${r.sonOdemeGunu} tarihine kaydırıldı.` : ''}` };
     },
   });
 }

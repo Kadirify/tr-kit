@@ -169,12 +169,29 @@ export interface VadeSonucu {
   /** Kaydırma nedeni: "Cumartesi", "Kurban Bayramı 2. Gün" gibi. */
   neden?: string;
   gunAdi: string;
+  /** Kaydırırken atlanan, iş günü olmayan günler ve nedenleri. */
+  atlananGunler?: AtlananGun[];
 }
 
+export interface AtlananGun {
+  tarih: string;
+  neden: string;
+}
+
+/** Günün neden iş günü olmadığı: "Cumartesi, Kurban Bayramı Arifesi" gibi. */
 function isGunuDegilNedeni(tarih: string): string {
   const b = gunBilgisi(tarih);
-  const tatil = b.tatiller.find((t) => !t.yarimGun) ?? b.tatiller[0];
-  return tatil ? tatil.ad : b.gunAdi;
+  const parcalar = [...(b.haftaSonu ? [b.gunAdi] : []), ...b.tatiller.map((t) => t.ad)];
+  return parcalar.length ? parcalar.join(', ') : `${b.gunAdi} (kuruma özel kapalı gün)`;
+}
+
+/** [bas, bit) aralığındaki iş günü olmayan günler. */
+function atlananGunler(bas: string, bit: string, s: IsGunuSecenekleri = {}): AtlananGun[] {
+  const liste: AtlananGun[] = [];
+  for (let t = bas; t < bit; t = gunEkle(t, 1)) {
+    if (!isGunuMu(t, s)) liste.push({ tarih: t, neden: isGunuDegilNedeni(t) });
+  }
+  return liste;
 }
 
 function oncekiIsGunuDahil(tarih: string, s: IsGunuSecenekleri): string {
@@ -207,6 +224,7 @@ export function vadeHesapla(
     kaydirildi: true,
     neden: isGunuDegilNedeni(takvim),
     gunAdi: gunBilgisi(vade).gunAdi,
+    atlananGunler: kaydir === 'sonraki' ? atlananGunler(takvim, vade, s) : atlananGunler(gunEkle(vade, 1), gunEkle(takvim, 1), s),
   };
 }
 
@@ -220,6 +238,7 @@ export interface YasalSureSonucu {
   uzadi: boolean;
   neden?: string;
   gunAdi: string;
+  atlananGunler?: AtlananGun[];
   uyarilar: string[];
 }
 
@@ -256,6 +275,7 @@ export function yasalSureHesapla(
     uzadi: true,
     neden: isGunuDegilNedeni(takvim),
     gunAdi: gunBilgisi(son).gunAdi,
+    atlananGunler: atlananGunler(takvim, son),
     uyarilar,
   };
 }

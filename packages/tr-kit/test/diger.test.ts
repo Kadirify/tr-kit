@@ -96,6 +96,14 @@ describe('takvim', () => {
     expect(s.neden).toContain('Egemenlik');
   });
 
+  it('vade birden fazla tatil gününü atlarsa hepsini nedenleriyle listeler', () => {
+    // 2027-05-15 Cumartesi ve Kurban Bayramı arifesi; 16-19 Mayıs bayram.
+    const s = vadeHesapla('2027-04-15', 30);
+    expect(s).toMatchObject({ takvimTarihi: '2027-05-15', vade: '2027-05-20', neden: 'Cumartesi, Kurban Bayramı Arifesi' });
+    expect(s.atlananGunler?.map((g) => g.tarih)).toEqual(['2027-05-15', '2027-05-16', '2027-05-17', '2027-05-18', '2027-05-19']);
+    expect(s.atlananGunler?.[2]?.neden).toContain('Kurban Bayramı');
+  });
+
   it('yasal süre: başlangıç günü sayılmaz, tatilde uzar', () => {
     expect(yasalSureHesapla('2027-03-01', 2, 'hafta')).toMatchObject({ sonGun: '2027-03-15', uzadi: false });
     // 2027-04-09 + 14 gün = 2027-04-23 (tatil, Cuma) -> 26 Nisan Pazartesi

@@ -198,7 +198,7 @@ describe('v0.2+ araçları', () => {
     const c = await baglan();
     expect((await cagir(c, 'kidem_tazminati', { giris: '2018-03-15', cikis: '2026-03-15', brut_ucret: 50000 })).structuredContent).toMatchObject({ brutTazminat: 400000 });
     expect((await cagir(c, 'faiz_hesapla', { anapara: 100000, baslangic: '2026-01-01', bitis: '2026-12-31' })).structuredContent).toMatchObject({ faiz: 26868.49 });
-    expect((await cagir(c, 'gecikme_zammi', { anapara: 10000, vade: '2026-10-31', odeme: '2026-12-15' })).structuredContent).toMatchObject({ gecikmeZammi: 523.34 });
+    expect((await cagir(c, 'gecikme_zammi', { anapara: 10000, vade: '2026-10-31', odeme: '2026-12-15' })).structuredContent).toMatchObject({ sonOdemeGunu: '2026-11-02', gecikmeZammi: 498.67 });
     expect((await cagir(c, 'plaka_dogrula', { plaka: '34abc123' })).structuredContent).toMatchObject({ bicimli: '34 ABC 123' });
   });
 

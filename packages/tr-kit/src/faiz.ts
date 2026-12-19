@@ -3,7 +3,7 @@
  * Oran değişen dönemlerde süre dönemlere bölünerek hesaplanır. Basit faizdir.
  */
 import { kurus } from './ortak';
-import { gunEkle, gunFarki, gunHali } from './takvim';
+import { gunBilgisi, gunEkle, gunFarki, gunHali, isGunuMu, sonrakiIsGunu } from './takvim';
 import type { TarihGirdisi } from './takvim';
 import { AVANS_FAIZI, GECIKME_ZAMMI, YASAL_FAIZ, donemDegeri, type Donem } from './veri/oranlar';
 
@@ -82,6 +82,8 @@ export function faizHesapla(
 export interface GecikmeZammiSonucu {
   anapara: number;
   vade: string;
+  /** Vade tatile denk geldiyse kaydırılmış son ödeme günü (VUK m.18). */
+  sonOdemeGunu: string;
   odeme: string;
   gun: number;
   gecikmeZammi: number;
@@ -93,13 +95,29 @@ export interface GecikmeZammiSonucu {
 /**
  * Kamu alacağı gecikme zammı (6183 s.K. m.51): vadeden sonra her ay için aylık oran,
  * ay kesirleri için günlük (oran/30). Oran değişen dönemlerde ayrı hesaplanır.
+ * Vade hafta sonu ya da resmi tatile denk gelirse son ödeme günü ilk iş gününe kayar
+ * (VUK m.18); `vadeKaydir: false` ile kapatılabilir.
  */
-export function gecikmeZammi(anapara: number, vade: TarihGirdisi, odeme: TarihGirdisi): GecikmeZammiSonucu {
+export function gecikmeZammi(
+  anapara: number,
+  vade: TarihGirdisi,
+  odeme: TarihGirdisi,
+  s: { vadeKaydir?: boolean } = {},
+): GecikmeZammiSonucu {
   const v = gunHali(vade);
   const o = gunHali(odeme);
   if (gunFarki(v, o) < 0) throw new RangeError('Ödeme tarihi vadeden önce olamaz');
-  // Vade günü dahil değil: gecikme ertesi gün başlar.
-  const parcalar = gunFarki(v, o) === 0 ? [] : donemlereBol(GECIKME_ZAMMI, gunEkle(v, 1), gunEkle(o, 1), 'Gecikme zammı');
+  const uyarilar: string[] = [];
+  let son = v;
+  if (s.vadeKaydir !== false && !isGunuMu(v)) {
+    son = sonrakiIsGunu(v);
+    const b = gunBilgisi(v);
+    const neden = [...(b.haftaSonu ? [b.gunAdi] : []), ...b.tatiller.map((t) => t.ad)].join(', ');
+    uyarilar.push(`Vade (${v}) iş günü değil (${neden}); son ödeme günü ${son} kabul edildi (VUK m.18).`);
+  }
+  // Son ödeme günü dahil değil: gecikme ertesi gün başlar.
+  const gecikmeGunu = Math.max(0, gunFarki(son, o));
+  const parcalar = gecikmeGunu === 0 ? [] : donemlereBol(GECIKME_ZAMMI, gunEkle(son, 1), gunEkle(o, 1), 'Gecikme zammı');
   const donemler = parcalar.map((p) => {
     const gun = gunFarki(p.bas, p.bit);
     return {
@@ -111,14 +129,16 @@ export function gecikmeZammi(anapara: number, vade: TarihGirdisi, odeme: TarihGi
     };
   });
   const gz = kurus(donemler.reduce((t, d) => t + d.tutar, 0));
+  uyarilar.push('Ay kesirleri günlük (aylık oran / 30) hesaplandı. Bilgi amaçlıdır; kesin tutar için ilgili kurumdan teyit edin.');
   return {
     anapara: kurus(anapara),
     vade: v,
+    sonOdemeGunu: son,
     odeme: o,
-    gun: gunFarki(v, o),
+    gun: gecikmeGunu,
     gecikmeZammi: gz,
     toplam: kurus(anapara + gz),
     donemler,
-    uyarilar: ['Ay kesirleri günlük (aylık oran / 30) hesaplandı. Bilgi amaçlıdır; kesin tutar için ilgili kurumdan teyit edin.'],
+    uyarilar,
   };
 }

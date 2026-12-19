@@ -190,7 +190,9 @@ export function takvimAraclari(s: McpServer): void {
       const r = vadeHesapla(baslangic, miktar, birim, { kaydir, haftaSonu: cumartesi_calisilir ? [0] : [6, 0] });
       return {
         veri: { ...r },
-        ozet: r.kaydirildi ? `Vade ${r.vade} (${r.gunAdi}); ${r.takvimTarihi} ${r.neden} olduğu için kaydı.` : `Vade ${r.vade} (${r.gunAdi}).`,
+        ozet: r.kaydirildi
+          ? `Vade ${r.vade} (${r.gunAdi}). ${r.takvimTarihi} iş günü değil (${r.neden}); atlanan günler: ${r.atlananGunler?.map((g) => `${g.tarih} ${g.neden}`).join('; ')}.`
+          : `Vade ${r.vade} (${r.gunAdi}).`,
       };
     },
   });
@@ -205,7 +207,10 @@ export function takvimAraclari(s: McpServer): void {
     girdi: { baslangic: tarihSemasi, miktar: z.number().int().min(1).max(3650), birim },
     calistir: ({ baslangic, miktar, birim }) => {
       const r = yasalSureHesapla(baslangic, miktar, birim);
-      return { veri: { ...r }, ozet: `Son gün: ${r.sonGun} (${r.gunAdi})${r.uzadi ? `, ${r.neden} nedeniyle uzadı` : ''}.` };
+      return {
+        veri: { ...r },
+        ozet: `Son gün: ${r.sonGun} (${r.gunAdi})${r.uzadi ? `; ${r.takvimSonGunu} iş günü olmadığı için uzadı (${r.atlananGunler?.map((g) => `${g.tarih} ${g.neden}`).join('; ')})` : ''}.`,
+      };
     },
   });
 
