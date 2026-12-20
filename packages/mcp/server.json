@@ -1,7 +1,8 @@
 {
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Kadirify/tr-kit-mcp",
   "title": "tr-kit: Türkiye hesap ve doğrulama araçları",
-  "description": "TCKN, VKN, IBAN, vergi, maaş/SGK, kıdem, faiz, iş günü, vade, il/ilçe, vergi dairesi, TCMB kuru ve Türkçe metin araçları.",
+  "description": "TCKN, IBAN, KDV, maaş/SGK, kıdem, faiz, iş günü, vergi dairesi, TCMB kuru: Türkiye araçları.",
   "repository": {
     "url": "https://github.com/Kadirify/tr-kit",
     "source": "github",
