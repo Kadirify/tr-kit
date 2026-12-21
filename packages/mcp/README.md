@@ -1,5 +1,13 @@
 # @kadirify/tr-kit-mcp
 
+[![npm](https://img.shields.io/npm/v/@kadirify/tr-kit-mcp)](https://www.npmjs.com/package/@kadirify/tr-kit-mcp)
+[![CI](https://github.com/Kadirify/tr-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/Kadirify/tr-kit/actions/workflows/ci.yml)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.Kadirify%2Ftr--kit--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.Kadirify/tr-kit-mcp)
+[![Kadirify/tr-kit MCP server](https://glama.ai/mcp/servers/Kadirify/tr-kit/badges/score.svg)](https://glama.ai/mcp/servers/Kadirify/tr-kit)
+
+[![Cursor'a ekle](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=tr-kit&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBrYWRpcmlmeS90ci1raXQtbWNwIl19)
+[![VS Code'a ekle](https://img.shields.io/badge/VS_Code-Sunucuyu_ekle-0098FF?logo=visualstudiocode&logoColor=white)](https://insiders.vscode.dev/redirect/mcp/install?name=tr-kit&config=%7B%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40kadirify/tr-kit-mcp%22%5D%7D)
+
 Türkiye'de iş yaparken gereken hesapları ve doğrulamaları yapay zeka ajanlarına (Claude, Cursor, VS Code ve diğer MCP istemcileri) açan MCP sunucusu.
 
 **58 araç, TCMB kuru dışında internetsiz.** Araçlar deterministiktir ve resmi rakamlarla test edilmiştir. Ajan vergi, maaş, tutar ya da tarih hesabını kafadan yapmak yerine bu araçları çağırır.
@@ -105,8 +113,14 @@ npm test
 npm run inspect -w @kadirify/tr-kit-mcp   # MCP Inspector ile dene
 ```
 
+Sunucuyu kurmadan araçlarını incelemek ve [MCP Inspector](https://glama.ai/mcp/inspector) ile denemek için: [Glama'daki sayfası](https://glama.ai/mcp/servers/Kadirify/tr-kit).
+
 Araçların arkasındaki fonksiyonlar [`@kadirify/tr-kit`](../tr-kit) paketindedir ve ayrıca kullanılabilir.
 
 ## Lisans
 
 MIT
+
+## English
+
+MCP server with 58 Turkey-specific tools: payroll (gross-to-net, severance pay), VAT and withholding, income tax brackets, stamp duty, default interest, late-payment surcharge, holidays and business days, ID/tax ID/IBAN validation, provinces and districts, tax offices, TCMB exchange rates. Deterministic and offline except exchange rates. Install: `npx -y @kadirify/tr-kit-mcp`.
